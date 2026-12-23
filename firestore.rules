@@ -1,0 +1,285 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDomain(val) {
+      return val in ['SPIRITUAL', 'HEALTH', 'FINANCE', 'CAREER', 'SELF', 'FAMILY', 'SOCIAL', 'LEISURE'];
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // Entity Validators
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.focusDomains is list && data.focusDomains.size() <= 8 &&
+        (data.focusDomains.size() == 0 || data.focusDomains[0] is string) &&
+        data.weeklyCapacityHours is int && data.weeklyCapacityHours >= 1 && data.weeklyCapacityHours <= 168 &&
+        data.bufferMinutes is int && data.bufferMinutes >= 0 && data.bufferMinutes <= 480 &&
+        (!('dailyJoy' in data) || (data.dailyJoy is string && data.dailyJoy.size() <= 200)) &&
+        (!('permaP' in data) || (data.permaP is int && data.permaP >= 0 && data.permaP <= 10)) &&
+        (!('permaE' in data) || (data.permaE is int && data.permaE >= 0 && data.permaE <= 10)) &&
+        (!('permaR' in data) || (data.permaR is int && data.permaR >= 0 && data.permaR <= 10)) &&
+        (!('permaM' in data) || (data.permaM is int && data.permaM >= 0 && data.permaM <= 10)) &&
+        (!('permaA' in data) || (data.permaA is int && data.permaA >= 0 && data.permaA <= 10)) &&
+        (!('hawkinsLevel' in data) || (data.hawkinsLevel is int && data.hawkinsLevel >= 20 && data.hawkinsLevel <= 1000)) &&
+        (!('johariOpen' in data) || (data.johariOpen is string && data.johariOpen.size() <= 500)) &&
+        (!('johariBlind' in data) || (data.johariBlind is string && data.johariBlind.size() <= 500)) &&
+        (!('johariHidden' in data) || (data.johariHidden is string && data.johariHidden.size() <= 500)) &&
+        (!('johariUnknown' in data) || (data.johariUnknown is string && data.johariUnknown.size() <= 500)) &&
+        (!('adhkarCount' in data) || (data.adhkarCount is int && data.adhkarCount >= 0 && data.adhkarCount <= 10000)) &&
+        (!('quranPage' in data) || (data.quranPage is int && data.quranPage >= 1 && data.quranPage <= 604)) &&
+        (!('energyPhysical' in data) || (data.energyPhysical is int && data.energyPhysical >= 0 && data.energyPhysical <= 100)) &&
+        (!('energyEmotional' in data) || (data.energyEmotional is int && data.energyEmotional >= 0 && data.energyEmotional <= 100)) &&
+        (!('energyMental' in data) || (data.energyMental is int && data.energyMental >= 0 && data.energyMental <= 100)) &&
+        (!('energySpiritual' in data) || (data.energySpiritual is int && data.energySpiritual >= 0 && data.energySpiritual <= 100)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidJubaTask(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        (!('microStep' in data) || (data.microStep is string && data.microStep.size() <= 200)) &&
+        isValidDomain(data.domain) &&
+        data.quadrant in ['Q1_DO', 'Q2_PLAN', 'Q3_DELEGATE', 'Q4_DROP', 'INBOX'] &&
+        data.coreToday is bool &&
+        data.completed is bool &&
+        data.highImpact8020 is bool &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 600 &&
+        (!('subSteps' in data) || (data.subSteps is list && data.subSteps.size() <= 15 && (data.subSteps.size() == 0 || data.subSteps[0] is string))) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWalletEntry(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
+        data.kind in ['INCOME', 'EXPENSE', 'SAVING', 'INVESTMENT', 'DEBT', 'EMERGENCY'] &&
+        data.pillar is string && data.pillar.size() >= 1 && data.pillar.size() <= 60 &&
+        (!('placeName' in data) || (data.placeName is string && data.placeName.size() <= 120)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabitItem(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        isValidDomain(data.domain) &&
+        data.kind in ['BUILD', 'RECOVERY'] &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.stage in ['SEED_7', 'HABIT_21', 'IDENTITY_90'] &&
+        (!('cue' in data) || (data.cue is string && data.cue.size() <= 200)) &&
+        (!('microAction' in data) || (data.microAction is string && data.microAction.size() <= 200)) &&
+        data.completedToday is bool &&
+        (!('comBDiagnosis' in data) || (data.comBDiagnosis is string && data.comBDiagnosis.size() <= 400)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCompassStrategy(data, userId) {
+      return data.userId == userId &&
+        data.quarterLabel is string && data.quarterLabel.size() >= 1 && data.quarterLabel.size() <= 40 &&
+        data.coreValues is list && data.coreValues.size() <= 10 &&
+        (data.coreValues.size() == 0 || data.coreValues[0] is string) &&
+        (!('ikigaiSummary' in data) || (data.ikigaiSummary is string && data.ikigaiSummary.size() <= 600)) &&
+        (!('swotText' in data) || (data.swotText is string && data.swotText.size() <= 1500)) &&
+        (!('pestleText' in data) || (data.pestleText is string && data.pestleText.size() <= 1500)) &&
+        (!('okrsText' in data) || (data.okrsText is string && data.okrsText.size() <= 1500)) &&
+        (!('bscText' in data) || (data.bscText is string && data.bscText.size() <= 1500)) &&
+        (!('woopPlanB' in data) || (data.woopPlanB is string && data.woopPlanB.size() <= 1500)) &&
+        (!('bomList' in data) || (data.bomList is string && data.bomList.size() <= 1500)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLifeLog(data, userId) {
+      return data.userId == userId &&
+        data.kind in ['GYM', 'STUDY', 'SOS', 'CLOSING', 'LOCATION', 'VISION'] &&
+        isValidDomain(data.domain) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        (!('detail' in data) || (data.detail is string && data.detail.size() <= 2500)) &&
+        data.scoreDelta is int && data.scoreDelta >= 0 && data.scoreDelta <= 100 &&
+        (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 160)) &&
+        (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+        (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. User Profile (PII-isolated, owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'focusDomains', 'weeklyCapacityHours', 'bufferMinutes', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'focusDomains', 'weeklyCapacityHours', 'bufferMinutes',
+          'dailyJoy', 'permaP', 'permaE', 'permaR', 'permaM', 'permaA', 'hawkinsLevel',
+          'johariOpen', 'johariBlind', 'johariHidden', 'johariUnknown',
+          'adhkarCount', 'quranPage', 'energyPhysical', 'energyEmotional', 'energyMental', 'energySpiritual',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'focusDomains', 'weeklyCapacityHours', 'bufferMinutes',
+          'dailyJoy', 'permaP', 'permaE', 'permaR', 'permaM', 'permaA', 'hawkinsLevel',
+          'johariOpen', 'johariBlind', 'johariHidden', 'johariUnknown',
+          'adhkarCount', 'quranPage', 'energyPhysical', 'energyEmotional', 'energyMental', 'energySpiritual',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Tasks subcollection
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(taskId) &&
+          incoming().keys().hasAll(['userId', 'title', 'domain', 'quadrant', 'coreToday', 'completed', 'highImpact8020', 'estimatedMinutes', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'microStep', 'domain', 'quadrant', 'coreToday', 'completed', 'highImpact8020', 'estimatedMinutes', 'subSteps', 'createdAt', 'updatedAt']) &&
+          isValidJubaTask(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(taskId) &&
+          isValidJubaTask(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['subSteps', 'microStep', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'microStep', 'domain', 'quadrant', 'coreToday', 'completed', 'highImpact8020', 'estimatedMinutes', 'subSteps', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      // 3. Smart Wallet Transactions subcollection
+      match /transactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(txId) &&
+          incoming().keys().hasAll(['userId', 'title', 'amount', 'kind', 'pillar', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'amount', 'kind', 'pillar', 'placeName', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidWalletEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(txId) &&
+          isValidWalletEntry(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'kind', 'pillar', 'placeName', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      // 4. Habits & Waa'i Recovery subcollection
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(habitId) &&
+          incoming().keys().hasAll(['userId', 'title', 'domain', 'kind', 'streakDays', 'stage', 'completedToday', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'domain', 'kind', 'streakDays', 'stage', 'cue', 'microAction', 'completedToday', 'comBDiagnosis', 'createdAt', 'updatedAt']) &&
+          isValidHabitItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(habitId) &&
+          isValidHabitItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completedToday', 'streakDays', 'stage', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['comBDiagnosis', 'microAction', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'domain', 'kind', 'streakDays', 'stage', 'cue', 'microAction', 'completedToday', 'comBDiagnosis', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      // 5. Compass Strategy subcollection
+      match /compass/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(docId) &&
+          incoming().keys().hasAll(['userId', 'quarterLabel', 'coreValues', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'quarterLabel', 'coreValues', 'ikigaiSummary', 'swotText', 'pestleText', 'okrsText', 'bscText', 'woopPlanB', 'bomList', 'createdAt', 'updatedAt']) &&
+          isValidCompassStrategy(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(docId) &&
+          isValidCompassStrategy(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['quarterLabel', 'coreValues', 'ikigaiSummary', 'swotText', 'pestleText', 'okrsText', 'bscText', 'woopPlanB', 'bomList', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      // 6. Data-Driven Life Logs subcollection
+      match /logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(logId) &&
+          incoming().keys().hasAll(['userId', 'kind', 'domain', 'title', 'scoreDelta', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'kind', 'domain', 'title', 'detail', 'scoreDelta', 'locationLabel', 'latitude', 'longitude', 'createdAt', 'updatedAt']) &&
+          isValidLifeLog(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(logId) &&
+          isValidLifeLog(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'detail', 'scoreDelta', 'locationLabel', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

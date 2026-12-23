@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">JUBA OS</string>
+    <string name="brand_tag">&lt;JUBA/&gt;</string>
+    <string name="brand_icon">{J}</string>
+    <string name="brand_signature">/Root://Web.Developer</string>
+    <string name="tagline_ar">منطق معقد، واجهة بسيطة</string>
+    <string name="nav_today">اليوم</string>
+    <string name="nav_wheel">العجلة</string>
+    <string name="nav_priorities">الأولويات</string>
+    <string name="nav_compass">البوصلة</string>
+    <string name="nav_sos">طوارئ</string>
+    <string name="auth_title">نظام التشغيل الشخصي المتكامل</string>
+    <string name="auth_subtitle">7 طبقات علمية للوعي، العجلة التلقائية، الذكاء الاصطناعي، والتدفق — في واجهة داكنة هادئة.</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="cd_brand_logo">شعار نظام جوبا</string>
+    <string name="cd_open_ai_coach">فتح مدرب جوبا وشريك فاينمان</string>
+    <string name="cd_open_settings">إعدادات النظام وتكاملات جوبا</string>
+    <string name="cd_voice_capture">تسجيل صوتي وتفريغ فوري</string>
+    <string name="cd_play_radio">تشغيل إذاعة القرآن الكريم</string>
+    <string name="cd_stop_radio">إيقاف إذاعة القرآن الكريم</string>
+    <string name="cd_speak_text">استماع للنص بصوت هادئ</string>
+    <string name="cd_pick_image">اختيار صورة للتحليل</string>
+    <string name="cd_pick_video">اختيار فيديو للتحليل</string>
+</resources>

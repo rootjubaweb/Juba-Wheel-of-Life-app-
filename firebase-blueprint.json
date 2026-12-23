@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "JUBA OS 2.1 personal operating system settings, Focus Season domains, PERMA & Hawkins wellbeing scores, Johari window notes, and four-pillar energy levels.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in header." },
+        "focusDomains": { "type": "array", "description": "3-5 active Wheel of Life domains for the current Focus Season." },
+        "weeklyCapacityHours": { "type": "integer", "description": "Weekly capacity hours threshold to prevent overload." },
+        "bufferMinutes": { "type": "integer", "description": "Daily flexibility buffer minutes." },
+        "dailyJoy": { "type": "string", "description": "Daily intentional joy/recovery activity." },
+        "permaP": { "type": "integer" },
+        "permaE": { "type": "integer" },
+        "permaR": { "type": "integer" },
+        "permaM": { "type": "integer" },
+        "permaA": { "type": "integer" },
+        "hawkinsLevel": { "type": "integer", "description": "Hawkins consciousness scale (20-1000, transformation at 200)." },
+        "johariOpen": { "type": "string" },
+        "johariBlind": { "type": "string" },
+        "johariHidden": { "type": "string" },
+        "johariUnknown": { "type": "string" },
+        "adhkarCount": { "type": "integer" },
+        "quranPage": { "type": "integer" },
+        "energyPhysical": { "type": "integer" },
+        "energyEmotional": { "type": "integer" },
+        "energyMental": { "type": "integer" },
+        "energySpiritual": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "focusDomains", "weeklyCapacityHours", "bufferMinutes", "createdAt", "updatedAt"]
+    },
+    "JubaTask": {
+      "title": "JubaTask",
+      "description": "GTD Inbox item, Eisenhower quadrant task, or one of the 1-3 daily core tasks with micro-step and AI sub-steps.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "microStep": { "type": "string" },
+        "domain": { "type": "string", "enum": ["SPIRITUAL", "HEALTH", "FINANCE", "CAREER", "SELF", "FAMILY", "SOCIAL", "LEISURE"] },
+        "quadrant": { "type": "string", "enum": ["Q1_DO", "Q2_PLAN", "Q3_DELEGATE", "Q4_DROP", "INBOX"] },
+        "coreToday": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "highImpact8020": { "type": "boolean" },
+        "estimatedMinutes": { "type": "integer" },
+        "subSteps": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "domain", "quadrant", "coreToday", "completed", "highImpact8020", "estimatedMinutes", "createdAt", "updatedAt"]
+    },
+    "WalletEntry": {
+      "title": "WalletEntry",
+      "description": "Smart Wallet transaction categorized under the 6 Financial Literacy Pillars and optional spatial place tag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "kind": { "type": "string", "enum": ["INCOME", "EXPENSE", "SAVING", "INVESTMENT", "DEBT", "EMERGENCY"] },
+        "pillar": { "type": "string" },
+        "placeName": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "amount", "kind", "pillar", "createdAt", "updatedAt"]
+    },
+    "HabitItem": {
+      "title": "HabitItem",
+      "description": "Atomic habit or Waa'i recovery streak tracked non-punitively with COM-B diagnosis and 7->21->90 progression.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "domain": { "type": "string", "enum": ["SPIRITUAL", "HEALTH", "FINANCE", "CAREER", "SELF", "FAMILY", "SOCIAL", "LEISURE"] },
+        "kind": { "type": "string", "enum": ["BUILD", "RECOVERY"] },
+        "streakDays": { "type": "integer" },
+        "stage": { "type": "string", "enum": ["SEED_7", "HABIT_21", "IDENTITY_90"] },
+        "cue": { "type": "string" },
+        "microAction": { "type": "string" },
+        "completedToday": { "type": "boolean" },
+        "comBDiagnosis": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "domain", "kind", "streakDays", "stage", "completedToday", "createdAt", "updatedAt"]
+    },
+    "CompassStrategy": {
+      "title": "CompassStrategy",
+      "description": "90-day strategic compass holding Core Values, Ikigai, SWOT, PESTLE, OKRs, BSC lenses, WOOP + Plan B, and BOM.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "quarterLabel": { "type": "string" },
+        "coreValues": { "type": "array" },
+        "ikigaiSummary": { "type": "string" },
+        "swotText": { "type": "string" },
+        "pestleText": { "type": "string" },
+        "okrsText": { "type": "string" },
+        "bscText": { "type": "string" },
+        "woopPlanB": { "type": "string" },
+        "bomList": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "quarterLabel", "coreValues", "createdAt", "updatedAt"]
+    },
+    "LifeLog": {
+      "title": "LifeLog",
+      "description": "Data-driven activity logs (Gym check-in, Study/Feynman, SOS protocol, Evening Closing, Spatial check-in, Vision notes) that compute the 8-domain Wheel scores.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["GYM", "STUDY", "SOS", "CLOSING", "LOCATION", "VISION"] },
+        "domain": { "type": "string", "enum": ["SPIRITUAL", "HEALTH", "FINANCE", "CAREER", "SELF", "FAMILY", "SOCIAL", "LEISURE"] },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "scoreDelta": { "type": "integer" },
+        "locationLabel": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "domain", "title", "scoreDelta", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's JUBA OS profile, Focus Season, PERMA/Hawkins, Johari window, and energy telemetry."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/JubaTask" },
+      "description": "User's daily core tasks, GTD inbox, and Eisenhower matrix items."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletEntry" },
+      "description": "User's Smart Wallet entries mapped to the 6 Financial Literacy Pillars."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/HabitItem" },
+      "description": "User's Atomic Habits and Waa'i recovery habits with COM-B diagnosis."
+    },
+    "/users/{userId}/compass/{docId}": {
+      "schema": { "$ref": "#/entities/CompassStrategy" },
+      "description": "User's 90-day strategic compass (SWOT, PESTLE, OKRs, BSC, WOOP, BOM)."
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/LifeLog" },
+      "description": "User's activity logs feeding the Data-Driven Wheel of Life."
+    }
+  }
+}

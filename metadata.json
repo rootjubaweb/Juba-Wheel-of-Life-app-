@@ -1,0 +1,6 @@
+{
+  "name": "JUBA OS",
+  "description": "نظام التشغيل الشخصي المتكامل (عجلة الحياة 2.1) — 7 طبقات للوعي، البوصلة، الأولويات، التعلم العميق، التدفق، العادات، والطوارئ الذكية بدعم Firebase وGemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
